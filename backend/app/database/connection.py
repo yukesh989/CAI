@@ -10,11 +10,18 @@ db_url = settings.DATABASE_URL
 connect_args = {}
 
 if db_url.startswith("sqlite"):
-    # Resolve relative sqlite path cleanly inside backend/
+    # Resolve relative sqlite path cleanly (use writable /tmp on Vercel serverless)
     if db_url.startswith("sqlite:///./"):
-        backend_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
         rel_path = db_url.replace("sqlite:///./", "")
-        abs_path = os.path.join(backend_dir, rel_path).replace("\\", "/")
+        if os.getenv("VERCEL"):
+            abs_path = os.path.join("/tmp", os.path.basename(rel_path)).replace("\\", "/")
+            logger.warning(
+                "Using ephemeral SQLite path %s on Vercel. Set DATABASE_URL to a persistent MySQL database for production.",
+                abs_path,
+            )
+        else:
+            backend_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+            abs_path = os.path.join(backend_dir, rel_path).replace("\\", "/")
         db_url = f"sqlite:///{abs_path}"
     connect_args = {"check_same_thread": False}
     engine = create_engine(db_url, connect_args=connect_args, future=True)

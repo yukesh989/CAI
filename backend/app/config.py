@@ -35,7 +35,14 @@ class Settings:
 
     @property
     def CORS_ORIGINS(self) -> List[str]:
-        return [o.strip() for o in self.CORS_ORIGINS_RAW.split(",") if o.strip()]
+        origins = [o.strip() for o in self.CORS_ORIGINS_RAW.split(",") if o.strip()]
+        for env_var in ("VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+            host = os.getenv(env_var, "").strip()
+            if host:
+                url = host if host.startswith("http") else f"https://{host}"
+                if url not in origins:
+                    origins.append(url)
+        return origins
 
     @property
     def is_sqlite(self) -> bool:

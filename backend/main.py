@@ -36,6 +36,9 @@ app = FastAPI(
     description="AI-Based Career Recommendation Platform REST API powered by FastAPI, SQLAlchemy & Scikit-learn",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+    openapi_url="/api/openapi.json",
 )
 
 app.add_middleware(
@@ -65,7 +68,7 @@ def root():
         "tagline": "Discover Your Potential. Build Your Future.",
         "status": "running",
         "database_mode": "sqlite" if settings.is_sqlite else "mysql",
-        "docs_url": "/docs",
+        "docs_url": "/api/docs",
     }
 
 
